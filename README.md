@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # FocusTrack — Productivity Tracker
 
 A local Flask + SQLite habit/productivity tracker with categories, weekly and monthly grids, **real** completion rates and streaks.
@@ -54,3 +55,4 @@ python -m pytest -q tests
 
 ## Notes
 Local single-user app with CSRF protection. Before exposing it publicly, add authentication and run it behind a production server (e.g. gunicorn) with HTTPS.
+=======
