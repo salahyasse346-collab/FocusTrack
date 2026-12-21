@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}FocusTrack — Error {{ code }}{% endblock %}
+{% block content %}
+<section class="tracker-card" style="text-align:center;padding:60px 20px">
+  <div class="empty-icon">✦</div>
+  <h1>{{ code }}</h1>
+  <p class="muted">{{ message }}</p>
+  <p><a class="primary-btn" style="display:inline-block" href="{{ url_for('index') }}">Back to FocusTrack</a></p>
+</section>
+{% endblock %}

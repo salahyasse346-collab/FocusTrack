@@ -1,0 +1,23 @@
+@import url("https://fonts.googleapis.com/css2?family=Amiri:wght@700&display=swap");
+
+.celebrate {
+  position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+  z-index: 1000; width: min(680px, calc(100% - 32px)); box-sizing: border-box;
+  padding: 18px 48px; border-radius: 16px; text-align: center; direction: rtl;
+  background: linear-gradient(135deg, #635bdb, #18a879); color: #fff;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .25);
+}
+.celebrate strong { display: block; font-size: 1.15rem; }
+.celebrate p {
+  margin: 12px 0 0; white-space: pre-line; line-height: 2;
+  font-family: "Amiri", "Noto Naskh Arabic", serif; font-size: 1.75rem; font-weight: 700;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .35);
+}
+.celebrate p.salawat {
+  margin-top: 10px; padding-top: 8px; font-size: 1.45rem;
+  border-top: 1px solid rgba(255, 255, 255, .35);
+}
+.celebrate button {
+  position: absolute; top: 8px; left: 12px; border: 0; background: none;
+  color: #fff; font-size: 1.4rem; cursor: pointer;
+}

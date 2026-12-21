@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+{% block title %}FocusTrack — My Productivity{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <div class="eyebrow">OVERVIEW</div>
+    <h1>My productivity</h1>
+    <p class="subheading">Stay focused. Track your habits. Make progress.</p>
+  </div>
+  <div class="today-pill"><span class="calendar-icon">▣</span>{{ today.strftime('%A, %d %B %Y') }}</div>
+</section>
+
+<section class="stats-grid" id="stats">
+  <article class="stat-card">
+    <div class="stat-top"><span>Active tasks</span><span class="stat-icon purple">▤</span></div>
+    <div class="stat-number">{{ stats.tasks }}</div><div class="stat-foot">Across {{ categories|length }} categories</div>
+  </article>
+  <article class="stat-card">
+    <div class="stat-top"><span>Check-ins done</span><span class="stat-icon green">✓</span></div>
+    <div class="stat-number">{{ stats.done }}<small> / {{ stats.possible }}</small></div>
+    <div class="stat-foot">Out of days that counted this {{ view }}</div>
+  </article>
+  <article class="stat-card">
+    <div class="stat-top"><span>Real completion rate</span><span class="stat-icon blue">↗</span></div>
+    <div class="stat-number">{% if stats.percent is none %}—{% else %}{{ stats.percent }}<small>%</small>{% endif %}</div>
+    <div class="progress-track"><div class="progress-fill" style="width: {{ stats.percent or 0 }}%"></div></div>
+  </article>
+  <article class="stat-card">
+    <div class="stat-top"><span>Best current streak</span><span class="stat-icon orange">★</span></div>
+    <div class="stat-number">{{ stats.best_streak }}<small> days</small></div><div class="stat-foot">Longest run still going</div>
+  </article>
+</section>
+
+<section class="tracker-card">
+  <div class="tracker-header">
+    <div>
+      <div class="eyebrow">YOUR PLAN</div>
+      <h2>Task tracker</h2>
+      <p class="muted">Check a box when you finish a task. Only days since a task started (up to today) are counted.</p>
+    </div>
+    <div class="view-switch">
+      <a class="{{ 'selected' if view == 'week' else '' }}" href="{{ url_for('index', view='week', date=anchor.isoformat()) }}">Weekly</a>
+      <a class="{{ 'selected' if view == 'month' else '' }}" href="{{ url_for('index', view='month', date=anchor.isoformat()) }}">Monthly</a>
+    </div>
+  </div>
+
+  <div class="period-bar">
+    <div class="period-title">{{ period_label }}</div>
+    <div class="period-actions">
+      <a class="arrow-btn" href="{{ url_for('index', view=view, date=prev_anchor.isoformat()) }}" aria-label="Previous period">‹</a>
+      <a class="today-btn" href="{{ url_for('index', view=view) }}">Today</a>
+      <a class="arrow-btn" href="{{ url_for('index', view=view, date=next_anchor.isoformat()) }}" aria-label="Next period">›</a>
+    </div>
+  </div>
+
+  <div id="tracker-body">
+  <div class="table-scroll">
+    <table class="tracker-table {{ 'month-table' if view == 'month' else '' }}">
+      <thead>
+        <tr>
+          <th class="task-column">TASK</th>
+          {% for day in days %}
+            <th class="day-heading {{ 'is-today' if day == today else '' }}">
+              <span>{{ day.strftime('%a') if view == 'week' else '' }}</span>
+              <strong>{{ day.strftime('%d') }}</strong>
+              {% if view == 'week' %}<small>{{ day.strftime('%b') }}</small>{% endif %}
+            </th>
+          {% endfor %}
+        </tr>
+      </thead>
+      {% for group in groups %}
+      <tbody class="cat-group" style="--cat: {{ group.category.color }}">
+        <tr class="cat-row">
+          <td colspan="{{ days|length + 1 }}">
+            <div class="cat-head">
+              <span class="cat-name"><i class="cat-swatch"></i>{{ group.category.name }}</span>
+              <span class="cat-pct">{% if group.percent is none %}no data yet{% else %}{{ group.percent }}% · {{ group.done }}/{{ group.possible }}{% endif %}</span>
+              <span class="cat-actions">
+                <button type="button" class="link-btn quick-add" data-cat-id="{{ group.category.id }}">＋ Task</button>
+                <button type="button" class="link-btn edit-category" data-id="{{ group.category.id }}"
+                        data-name="{{ group.category.name }}" data-color="{{ group.category.color }}">Edit</button>
+              </span>
+            </div>
+          </td>
+        </tr>
+        {% for task in group.tasks %}
+        <tr class="task-row {{ 'is-archived' if task.archived else '' }}">
+          <td class="task-cell">
+            <div class="task-name">{{ task.title }}{% if task.archived %} <em class="badge">archived</em>{% endif %}</div>
+            <div class="task-meta">
+              <span class="pct">{% if task.percent is none %}—{% else %}{{ task.percent }}%{% endif %}</span>
+              {% if task.streak %}<span class="streak" title="Current streak">🔥 {{ task.streak }}d</span>{% endif %}
+              {% if task.best > 1 %}<span class="best" title="Best streak ever">best {{ task.best }}d</span>{% endif %}
+            </div>
+            <div class="task-mobile-actions">
+              <button class="edit-task" type="button" data-id="{{ task.id }}" data-title="{{ task.title }}" data-category-id="{{ task.category_id }}">Edit</button>
+              <form method="post" action="{{ url_for('restore_task' if task.archived else 'archive_task', task_id=task.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button>{{ 'Restore' if task.archived else 'Archive' }}</button>
+              </form>
+              <form method="post" action="{{ url_for('delete_task', task_id=task.id) }}" onsubmit="return confirm('Delete this task and ALL its history? (Archive keeps the history.)')">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="delete-task">Delete</button>
+              </form>
+            </div>
+          </td>
+          {% for day in days %}
+          {% set is_done = day.isoformat() in task.done_dates %}
+          {% set future = day > today %}
+          <td class="check-cell">
+            <button class="check-box {{ 'checked' if is_done else '' }} {{ 'future' if future else '' }}"
+                    type="button" role="checkbox" {{ 'disabled' if future else '' }}
+                    aria-checked="{{ 'true' if is_done else 'false' }}"
+                    aria-label="Mark {{ task.title }} complete on {{ day.isoformat() }}"
+                    data-task="{{ task.id }}" data-date="{{ day.isoformat() }}">{% if is_done %}✓{% endif %}</button>
+          </td>
+          {% endfor %}
+        </tr>
+        {% else %}
+        <tr><td colspan="{{ days|length + 1 }}" class="empty-cat">No tasks here yet — use “＋ Task”.</td></tr>
+        {% endfor %}
+      </tbody>
+      {% else %}
+      <tbody><tr><td colspan="{{ days|length + 1 }}" class="empty-state">
+        <div class="empty-icon">✦</div><strong>No categories yet</strong><p>Create your first category below, then add tasks to it.</p>
+      </td></tr></tbody>
+      {% endfor %}
+    </table>
+  </div>
+  <div class="table-footer"><span><i class="legend-box"></i> Completed</span><span>Click any square to update your progress</span></div>
+  </div>
+</section>
+
+<section class="bottom-grid">
+  <article class="add-card">
+    <div class="section-title"><div><div class="eyebrow">BUILD YOUR ROUTINE</div><h2>Add a task</h2></div><span class="plus-mark">＋</span></div>
+    <form method="post" action="{{ url_for('add_task') }}" class="add-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="task-title">Task name</label>
+      <input id="task-title" name="title" placeholder="e.g. Practice German for 30 minutes" maxlength="100" required>
+      <label for="task-category">Category</label>
+      <select id="task-category" name="category_id" required>
+        {% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+      </select>
+      <button class="primary-btn" type="submit" {{ 'disabled' if not categories }}>＋ Add task</button>
+    </form>
+
+    <div class="divider"></div>
+    <div class="eyebrow">ORGANISE</div><h2>Add a category</h2>
+    <form method="post" action="{{ url_for('add_category') }}" class="add-form inline-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="cat-name">Category name</label>
+      <div class="row">
+        <input id="cat-name" name="name" placeholder="e.g. Languages" maxlength="40" required>
+        <input type="color" name="color" value="#635bdb" aria-label="Category colour" class="color-input">
+      </div>
+      <button class="primary-btn" type="submit">＋ Add category</button>
+    </form>
+
+    <div class="edit-panel" id="edit-panel" hidden>
+      <form method="post" id="edit-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="edit-title">Edit task name</label>
+        <input id="edit-title" name="title" required maxlength="100">
+        <label for="edit-category">Category</label>
+        <select id="edit-category" name="category_id">
+          {% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+        </select>
+        <div class="edit-actions"><button class="primary-btn" type="submit">Save changes</button><button class="cancel-btn" id="cancel-edit" type="button">Cancel</button></div>
+      </form>
+    </div>
+
+    <div class="edit-panel" id="cat-panel" hidden>
+      <form method="post" id="cat-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="cat-edit-name">Edit category</label>
+        <div class="row">
+          <input id="cat-edit-name" name="name" required maxlength="40">
+          <input type="color" id="cat-edit-color" name="color" class="color-input" aria-label="Category colour">
+        </div>
+        <div class="edit-actions">
+          <button class="primary-btn" type="submit">Save</button>
+          <button class="cancel-btn" id="cancel-cat" type="button">Cancel</button>
+          <button class="cancel-btn danger" id="delete-cat" type="submit" formnovalidate
+                  onclick="return confirm('Delete this category? (Only works if it has no tasks.)')">Delete</button>
+        </div>
+      </form>
+    </div>
+  </article>
+
+  <article class="insight-card" id="insight">
+    <div class="eyebrow">CONSISTENCY</div><h2>Your daily activity</h2>
+    <p class="muted">Share of active tasks completed each day of this {{ view }}.</p>
+    <div class="activity-chart {{ 'month-chart' if view == 'month' }}">
+      {% for item in daily %}
+      <div class="chart-column" title="{{ item.day.strftime('%d %b') }}: {{ item.done }}/{{ item.possible }}">
+        <b class="bar-pct">{% if not item.future %}{{ item.percent }}%{% endif %}</b>
+        <div class="bar-area"><div class="bar {{ 'is-future' if item.future }}" style="height: {{ item.percent if item.percent > 0 else 3 }}%"></div></div>
+        <span>{{ item.day.strftime('%a') if view == 'week' else item.day.strftime('%d') }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="chart-legend"><span class="legend-dot"></span> Completion rate (done ÷ tasks that were active that day)</div>
+  </article>
+</section>
+
+  <div class="draft-head">
+    <span id="draft-status" role="status"></span>
+  </div>
+ 
+{{ draft_note }}</textarea>
+</section>
+
+<div class="page-footer">Made for better habits <span>✦</span></div>
+{% endblock %}
