@@ -1,32 +1,32 @@
 # FocusTrack
 
-متتبّع مهام وعادات يومية بيشتغل على جهازك، مبني بـ **Flask** و **SQLite**.
+A local habit and task tracker built with **Flask** and **SQLite**.
 
-**المطوّر:** [Salah Yasser Ali](https://salahyasse346-collab.github.io/My_Portfolio/) · [GitHub](https://github.com/salahyasse346-collab)
+**Developer:** [Salah Yasser Ali](https://salahyasse346-collab.github.io/My_Portfolio/) · [GitHub](https://github.com/salahyasse346-collab)
 
 > *Time is the one exploit you can't patch.*
 
-## المميزات
+## Features
 
-- أقسام للمهام، ولكل قسم لون.
-- عرض أسبوعي (من السبت للجمعة) وعرض شهري.
-- نسبة إنجاز لكل مهمة ولكل قسم وللفترة كلها.
-- سلسلة الأيام المتتالية (Streak).
-- رسم بياني للنشاط اليومي.
-- أرشفة المهام أو حذفها.
-- رابط Notion وروابط خاصة في القائمة الجانبية.
-- وضع فاتح ووضع غامق.
-- رسالة تهنئة لما تخلّص مهمة.
+- Task categories, each with its own colour.
+- Weekly view (Saturday to Friday) and monthly view.
+- Completion rate per task, per category and for the whole period.
+- Streaks of consecutive completed days.
+- Daily activity chart.
+- Archive or delete tasks.
+- Notion link and custom links in the sidebar.
+- Light and dark mode.
+- A congratulation banner when you complete a task.
 
-## المتطلبات
+## Requirements
 
-- Linux أو macOS
-- Python 3 ومعاه `venv`
-- Flask 3 (موجود في `requirements.txt`)
+- Linux or macOS
+- Python 3 with `venv`
+- Flask 3 (listed in `requirements.txt`)
 
-## التثبيت (أول مرة بس)
+## Installation (first time only)
 
-من داخل فولدر المشروع:
+From inside the project folder:
 
 ```bash
 python3 -m venv salah
@@ -34,25 +34,25 @@ source salah/bin/activate
 pip install -r requirements.txt
 ```
 
-## التشغيل
+## Running
 
 ```bash
 source salah/bin/activate
 python3 app.py
 ```
 
-وبعدين افتح: <http://127.0.0.1:5555>
+Then open <http://127.0.0.1:5555>
 
-لإيقاف البرنامج اضغط `Ctrl + C`.
+Press `Ctrl + C` to stop the app.
 
-## التشغيل بسكريبت
+## Running with a script
 
-اعمل ملف اسمه `tracker.sh` وحط فيه:
+Create a file named `tracker.sh`:
 
 ```bash
 #!/bin/bash
 
-# غيّر المسار ده لمكان المشروع عندك
+# Change this to the location of the project on your machine
 cd /home/salah/Documents/FocusTrack/FocusTrack/ || exit 1
 
 source salah/bin/activate
@@ -63,53 +63,52 @@ echo "<<< Time is the one exploit you can't patch. >>>"
 python3 app.py
 ```
 
-اديله صلاحية التشغيل مرة واحدة، وشغّله:
+Make it executable once, then run it:
 
 ```bash
 chmod +x tracker.sh
 ./tracker.sh
 ```
 
-## طريقة الاستخدام
+## Usage
 
-1. ضيف قسم من **Add a category**.
-2. ضيف مهمة من **＋ Task** أو من **Add a task**.
-3. علّم على المربع لما تخلّص المهمة.
-4. **Archive** بيوقف المهمة ويحتفظ بتاريخها، و **Delete** بيمسحها بتاريخها.
+1. Add a category from **Add a category**.
+2. Add a task with **＋ Task** or from **Add a task**.
+3. Tick the box when you finish the task.
+4. **Archive** stops tracking a task and keeps its history. **Delete** removes the task and its history.
 
-## حساب النسبة
+## How the rate is calculated
 
 ```
-النسبة = الأيام اللي علّمت عليها ÷ أيام المهمة في الأسبوع أو الشهر
+rate = days you ticked ÷ task days in the week or month
 ```
 
-- المهمة بتتحسب من **يوم إضافتها**.
-- الأيام اللي لسه ما جتش في الأسبوع أو الشهر داخلة في الحساب.
-- الأيام اللي قبل الإضافة، والأيام اللي لسه ما جتش، **مقفولة**.
-- المهمة المؤرشفة بتقف من يوم أرشفتها.
+- A task counts from **the day it was added**.
+- Upcoming days in the current week or month are included.
+- Days before the task was added, and future days, are **locked**.
+- An archived task stops counting from the day it was archived.
 
-## إعدادات اختيارية
+## Optional configuration
 
-| المتغير | وظيفته |
+| Variable | Purpose |
 |---|---|
-| `FOCUSTRACK_DB` | مسار قاعدة البيانات (الافتراضي `focustrack.db`) |
-| `FOCUSTRACK_SECRET_KEY` | مفتاح الجلسة (لو مش موجود بيتعمل في `.secret_key`) |
-| `FOCUSTRACK_DEBUG=1` | وضع التصحيح، **ما تشغّلوش على سيرفر عام** |
+| `FOCUSTRACK_DB` | Database path (default: `focustrack.db`) |
+| `FOCUSTRACK_SECRET_KEY` | Session key (if unset, generated into `.secret_key`) |
+| `FOCUSTRACK_DEBUG=1` | Debug mode. **Never enable it on a public server** |
 
-## ملفات المشروع
+## Project layout
 
-| الملف | وظيفته |
+| File | Purpose |
 |---|---|
-| `app.py` | الصفحات والأوامر |
-| `db.py` | قاعدة البيانات |
-| `metrics.py` | حساب النسب والسلاسل |
-| `templates/` و `static/` | الواجهة |
-| `tests/` | الاختبارات |
+| `app.py` | Routes and request handling |
+| `db.py` | Database schema and migration |
+| `metrics.py` | Rate and streak calculations |
+| `templates/`, `static/` | User interface |
+| `tests/` | Test suite |
 
-## الاختبارات
+## Tests
 
 ```bash
 pip install pytest
 python -m pytest -q tests
 ```
-
