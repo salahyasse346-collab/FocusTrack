@@ -144,9 +144,10 @@ def create_app(config=None):
         groups = {c["id"]: {"category": c, "tasks": [], "done": 0, "possible": 0} for c in cats}
         all_tasks = []
         for t in rows:
-            start = date.fromisoformat(t["start_date"])
+            start = date.fromisoformat(t["created_at"][:10])
             archived = date.fromisoformat(t["archived_on"]) if t["archived_on"] else None
-            done_dates = done_map.get(t["id"], set())
+            # checks made before the task was added are ignored
+            done_dates = {d for d in done_map.get(t["id"], set()) if d >= start}
             all_tasks.append((start, archived, done_dates))
             if start > last or (archived and archived <= first) or t["category_id"] not in groups:
                 continue  # not part of this period
@@ -353,7 +354,8 @@ def create_app(config=None):
             db = get_db()
             db.execute(
                 "INSERT INTO tasks(title, category_id, start_date, created_at) VALUES (?,?,?,?)",
-                (title, cat["id"], today().isoformat(), datetime.now().isoformat(timespec="seconds")))
+                (title, cat["id"], today().isoformat(),
+                 datetime.combine(today(), datetime.now().time()).isoformat(timespec="seconds")))
             db.commit()
             flash("Task added.", "success")
         return back()
@@ -424,6 +426,8 @@ def create_app(config=None):
             return jsonify(ok=False, error="Task not found."), 404
 
         iso = day.isoformat()
+        if iso < task["created_at"][:10]:
+            return jsonify(ok=False, error="This day is before the task was added."), 400
         existing = db.execute("SELECT 1 FROM completions WHERE task_id=? AND task_date=? AND completed=1",
                               (task_id, iso)).fetchone()
         if existing:
@@ -434,10 +438,6 @@ def create_app(config=None):
                           ON CONFLICT(task_id, task_date) DO UPDATE SET completed=1""",
                        (task_id, iso))
             completed = True
-            # Logging a day before the task's start date backfills the start,
-            # so that day is counted instead of silently ignored.
-            if iso < task["start_date"]:
-                db.execute("UPDATE tasks SET start_date=? WHERE id=?", (iso, task_id))
         db.commit()
         return jsonify(ok=True, completed=completed, task_title=task["title"])
 
