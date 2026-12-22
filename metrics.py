@@ -19,10 +19,19 @@ def active_days(days, start, archived_on, today):
 
 
 def task_period_stats(days, start, archived_on, done_dates, today):
-    """Return (done, possible) for one task over the given days."""
+    """Return (done, possible) for one task over a whole week or month.
+
+    `possible` is every day of the calendar week or month from the task's start,
+    including days still to come. Days before the task started or after it was
+    archived never count.
+    """
     active = active_days(days, start, archived_on, today)
+    if not active:  # the task has not reached this period yet
+        return 0, 0
     done = sum(1 for d in active if d in done_dates)
-    return done, len(active)
+    possible = sum(1 for d in days
+                   if d >= start and (archived_on is None or d < archived_on))
+    return done, possible
 
 
 def percent(done, possible):
