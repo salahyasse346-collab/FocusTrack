@@ -1,58 +1,115 @@
-<<<<<<< HEAD
-# FocusTrack — Productivity Tracker
+# FocusTrack
 
-A local Flask + SQLite habit/productivity tracker with categories, weekly and monthly grids, **real** completion rates and streaks.
+متتبّع مهام وعادات يومية بيشتغل على جهازك، مبني بـ **Flask** و **SQLite**.
 
-## Run
+**المطوّر:** [Salah Yasser Ali](https://salahyasse346-collab.github.io/My_Portfolio/) · [GitHub](https://github.com/salahyasse346-collab)
+
+> *Time is the one exploit you can't patch.*
+
+## المميزات
+
+- أقسام للمهام، ولكل قسم لون.
+- عرض أسبوعي (من السبت للجمعة) وعرض شهري.
+- نسبة إنجاز لكل مهمة ولكل قسم وللفترة كلها.
+- سلسلة الأيام المتتالية (Streak).
+- رسم بياني للنشاط اليومي.
+- أرشفة المهام أو حذفها.
+- رابط Notion وروابط خاصة في القائمة الجانبية.
+- وضع فاتح ووضع غامق.
+- رسالة تهنئة لما تخلّص مهمة.
+
+## المتطلبات
+
+- Linux أو macOS
+- Python 3 ومعاه `venv`
+- Flask 3 (موجود في `requirements.txt`)
+
+## التثبيت (أول مرة بس)
+
+من داخل فولدر المشروع:
+
 ```bash
-cd FocusTrack_v2
-python3 -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
+python3 -m venv salah
+source salah/bin/activate
 pip install -r requirements.txt
-python app.py                   # or: flask --app app run
 ```
-Open http://127.0.0.1:5000
 
-### Keep your old data
-Copy your existing database next to `app.py` **before the first run**:
+## التشغيل
+
 ```bash
-cp ../FocusTrack/focustrack.db .
+source salah/bin/activate
+python3 app.py
 ```
-It is migrated automatically (your tasks, history and categories are kept; a start date is
-added to each task). Back it up first if you want to be extra safe.
 
-## How performance is calculated
-A task only counts on days when it was **active**:
-- from its start date (the day you added it, or the earliest day you checked it off),
-- up to **today** (future days never count),
-- until the day it was archived.
+وبعدين افتح: <http://127.0.0.1:5555>
 
-`rate = check-ins done ÷ days that counted`. Category, weekly and monthly numbers are
-computed the same way, so adding a task today never lowers last month's score.
+لإيقاف البرنامج اضغط `Ctrl + C`.
 
-## Using it
-- **Add a category:** “Add a category” card (name + colour). Edit/delete from the category header.
-- **Add a task:** click “＋ Task” on any category, or use the “Add a task” card.
-- **Archive** a task to stop tracking it but keep its history; **Delete** removes it and its history.
-- Checking a day before a task's start date moves the start back so that day is counted.
+## التشغيل بسكريبت
 
-## Configuration (environment variables)
-| Variable | Purpose |
+اعمل ملف اسمه `tracker.sh` وحط فيه:
+
+```bash
+#!/bin/bash
+
+# غيّر المسار ده لمكان المشروع عندك
+cd /home/salah/Documents/FocusTrack/FocusTrack/ || exit 1
+
+source salah/bin/activate
+
+echo "FocusTrack  |  GitHub: https://github.com/salahyasse346-collab"
+echo "<<< Time is the one exploit you can't patch. >>>"
+
+python3 app.py
+```
+
+اديله صلاحية التشغيل مرة واحدة، وشغّله:
+
+```bash
+chmod +x tracker.sh
+./tracker.sh
+```
+
+## طريقة الاستخدام
+
+1. ضيف قسم من **Add a category**.
+2. ضيف مهمة من **＋ Task** أو من **Add a task**.
+3. علّم على المربع لما تخلّص المهمة.
+4. **Archive** بيوقف المهمة ويحتفظ بتاريخها، و **Delete** بيمسحها بتاريخها.
+
+## حساب النسبة
+
+```
+النسبة = الأيام اللي علّمت عليها ÷ أيام المهمة في الأسبوع أو الشهر
+```
+
+- المهمة بتتحسب من **يوم إضافتها**.
+- الأيام اللي لسه ما جتش في الأسبوع أو الشهر داخلة في الحساب.
+- الأيام اللي قبل الإضافة، والأيام اللي لسه ما جتش، **مقفولة**.
+- المهمة المؤرشفة بتقف من يوم أرشفتها.
+
+## إعدادات اختيارية
+
+| المتغير | وظيفته |
 |---|---|
-| `FOCUSTRACK_DB` | Path to the SQLite file (default: `focustrack.db` next to `app.py`) |
-| `FOCUSTRACK_SECRET_KEY` | Session secret (otherwise generated once into `.secret_key`) |
-| `FOCUSTRACK_DEBUG=1` | Enable Flask debug mode (never on a public server) |
+| `FOCUSTRACK_DB` | مسار قاعدة البيانات (الافتراضي `focustrack.db`) |
+| `FOCUSTRACK_SECRET_KEY` | مفتاح الجلسة (لو مش موجود بيتعمل في `.secret_key`) |
+| `FOCUSTRACK_DEBUG=1` | وضع التصحيح، **ما تشغّلوش على سيرفر عام** |
 
-## Tests
+## ملفات المشروع
+
+| الملف | وظيفته |
+|---|---|
+| `app.py` | الصفحات والأوامر |
+| `db.py` | قاعدة البيانات |
+| `metrics.py` | حساب النسب والسلاسل |
+| `templates/` و `static/` | الواجهة |
+| `tests/` | الاختبارات |
+
+## الاختبارات
+
 ```bash
 pip install pytest
 python -m pytest -q tests
 ```
 
-## Project layout
-- `app.py` — routes (app factory `create_app`) · `db.py` — schema + migration · `metrics.py` — performance maths
-- `templates/`, `static/` — UI · `tests/` — pytest suite
-
-## Notes
-Local single-user app with CSRF protection. Before exposing it publicly, add authentication and run it behind a production server (e.g. gunicorn) with HTTPS.
-=======
