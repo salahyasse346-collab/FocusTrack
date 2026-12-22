@@ -18,7 +18,7 @@
   <article class="stat-card">
     <div class="stat-top"><span>Check-ins done</span><span class="stat-icon green">✓</span></div>
     <div class="stat-number">{{ stats.done }}<small> / {{ stats.possible }}</small></div>
-    <div class="stat-foot">Out of days that counted this {{ view }}</div>
+    <div class="stat-foot">Out of all task days this {{ view }}</div>
   </article>
   <article class="stat-card">
     <div class="stat-top"><span>Real completion rate</span><span class="stat-icon blue">↗</span></div>
@@ -36,7 +36,7 @@
     <div>
       <div class="eyebrow">YOUR PLAN</div>
       <h2>Task tracker</h2>
-      <p class="muted">Check a box when you finish a task. Only days since a task started (up to today) are counted.</p>
+      <p class="muted">Check a box when you finish a task. The rate covers the whole week or month, starting from the day each task began.</p>
     </div>
     <div class="view-switch">
       <a class="{{ 'selected' if view == 'week' else '' }}" href="{{ url_for('index', view='week', date=anchor.isoformat()) }}">Weekly</a>
@@ -106,7 +106,7 @@
           </td>
           {% for day in days %}
           {% set is_done = day.isoformat() in task.done_dates %}
-          {% set future = day > today %}
+          {% set future = day > today or day.isoformat() < task.start_date %}
           <td class="check-cell">
             <button class="check-box {{ 'checked' if is_done else '' }} {{ 'future' if future else '' }}"
                     type="button" role="checkbox" {{ 'disabled' if future else '' }}
